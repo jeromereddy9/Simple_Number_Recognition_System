@@ -18,7 +18,7 @@ class Preprocessor(ABC):
         # Equalise Image
         equalised_img = self.equalise_image(img_matrix)
 
-        # Return Image matrix
+        # Return Equalised Image Matrix
         return equalised_img
 
     def read_image(self,path):
