@@ -73,5 +73,5 @@ def train(epoch, checkpoint_path=None,save=False):
     print("Training Completed.")
 
 
-model_path = Path("./checkpoints/ViT_v1_10.pt")
-train(10,model_path,True)
+model_path = Path("./checkpoints/ViT_v1_100.pt")
+train(100,model_path,True)
