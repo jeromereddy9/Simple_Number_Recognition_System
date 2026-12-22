@@ -4,14 +4,14 @@ from src.Model.equaliser import HistogramEqualisation, ClACHEEqualisation
 from src.Model.ViT import VisionTransformer
 from utils import path_builder
 
-p = PreprocessorV3(path_builder("Examples/Images/Number_4.jpeg"),ClACHEEqualisation())
+p = PreprocessorV3(path_builder("Examples/Images/Number_7.png"),ClACHEEqualisation())
 
 image_tensor = p.preprocess(20,28,45,255,erosion_itr=1)
 
 
 device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
 
-ckpt = torch.load(path_builder("src/Model/checkpoints/ViT_v1_10.pt"), map_location=device)
+ckpt = torch.load(path_builder("src/Model/checkpoints/ViT_v1_100.pt"), map_location=device)
 config = ckpt["config"]
 
 model = VisionTransformer(
