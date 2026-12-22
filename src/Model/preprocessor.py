@@ -1,5 +1,5 @@
 from src.Model.equaliser import EqualisationStrategy
-from abc import ABC, abstractmethod
+from abc import ABC
 import cv2
 import numpy as np
 from torchvision.transforms import v2
@@ -278,6 +278,57 @@ class PreprocessorV3(Preprocessor):
 
         return padded_img
 
+class PreprocessorV3_1(PreprocessorV3):
+    def __init__(self,image_path,equalisation_strategy:EqualisationStrategy, resize=20,pad_size=28,lower_bound=45,upper_bound=255,margin=10,kernel_size=7,erosion_itr=1):
+        super().__init__(self, image_path,equalisation_strategy)
+        self.resize = resize
+        self.pad_size = pad_size
+        self.lower_bound = lower_bound
+        self.upper_bound = upper_bound
+        self.margin = margin
+        self.kernel_size = kernel_size
+        self.erosion_itr = erosion_itr
+
+    def preprocess(self):
+        # Read image from path into memory
+        image = self.read_image(self.image_path)
+        # Decode raw image byte data and convert to gray-scale
+        img_matrix = self.decode_image(image)
+
+        # Equalise Image
+        equalised_img = self.equalise_image(img_matrix)
+
+        # Isolate Subject
+        isolated_img = self.subject_isolation(equalised_img, self.lower_bound, self.upper_bound)
+
+        # Enhance Subject
+        enhanced_img = self.enhance_subject(isolated_img, upper_bound=(self.lower_bound - 1))
+
+        # Remove Border Artifacts
+        cleaned_img = self.remove_border_artifacts(enhanced_img, self.lower_bound)
+
+        # Find Largest Subject in image matrix
+        largest_img = self.find_largest_subject(cleaned_img, self.lower_bound)
+
+        # Crop subject
+        crop_img = self.crop_subject(largest_img, self.lower_bound, self.margin)
+
+        # Apply opening
+        opening_img = self.opening(crop_img, self.kernel_size)
+
+        # Apply dilation
+        eroded_img = self.erode_image(opening_img, self.kernel_size, self.erosion_itr)
+
+        # Convert to tensor
+        img_tensor = self.convert_to_tensor(eroded_img)
+
+        # Resize Image
+        resized_img = self.resize_image(img_tensor, self.resize)
+
+        # Pad Image
+        padded_img = self.pad_image(resized_img, self.pad_size)
+
+        return padded_img
 
 
 
