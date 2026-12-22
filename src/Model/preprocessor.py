@@ -1,11 +1,11 @@
 from src.Model.equaliser import EqualisationStrategy
-from abc import ABC
+from typing import Protocol
 import cv2
 import numpy as np
 from torchvision.transforms import v2
 import torch as t
 
-class Preprocessor(ABC):
+class Preprocessor(Protocol):
     def __init__(self,image_path, equalisation_strategy:EqualisationStrategy):
         self.image_path = image_path
         self.equalisation = equalisation_strategy
@@ -179,7 +179,7 @@ class PreprocessorV3(Preprocessor):
 
         num_labels, labels, stats, centroids = cv2.connectedComponentsWithStats(mask_unit8)
 
-        if num_labels <= 0:
+        if num_labels <= 1:
             return img_matrix
 
         largest = 1+np.argmax(stats[1:,cv2.CC_STAT_AREA])
@@ -279,8 +279,9 @@ class PreprocessorV3(Preprocessor):
         return padded_img
 
 class PreprocessorV3_1(PreprocessorV3):
-    def __init__(self,image_path,equalisation_strategy:EqualisationStrategy, resize=20,pad_size=28,lower_bound=45,upper_bound=255,margin=10,kernel_size=7,erosion_itr=1):
-        super().__init__(self, image_path,equalisation_strategy)
+    def __init__(self, image_path, equalisation_strategy: EqualisationStrategy, resize=20, pad_size=28, lower_bound=45,
+                 upper_bound=255, margin=10, kernel_size=7, erosion_itr=1):
+        super().__init__(image_path, equalisation_strategy)
         self.resize = resize
         self.pad_size = pad_size
         self.lower_bound = lower_bound
