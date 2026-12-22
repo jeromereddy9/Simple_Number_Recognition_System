@@ -1,8 +1,18 @@
-from src.Model.preprocessor import PreprocessorV1
-from src.Model.equaliser import HistogramEqualisation, ClACHEEqualisation
+from src.Model.preprocessor import PreprocessorV3
+from src.Model.equaliser import ClACHEEqualisation
+import cv2
+from utils import path_builder
 
-p = PreprocessorV1("C:/Users/jerom/Documents/GitHub/Simple_Number_Recognition_System/Examples/Images/Number 3.jpeg",HistogramEqualisation())
+path = path_builder("Examples/Images/Number_3.jpeg")
 
-image = p.preprocess()
+p = PreprocessorV3(path,ClACHEEqualisation())
 
-print(image)
+image_tensor = p.preprocess(200,240,40,255,erosion_itr=1)
+
+display_img = image_tensor.squeeze().detach().cpu().numpy()
+
+cv2.imshow("Processed Grayscale Tensor", display_img)
+cv2.waitKey(0)
+cv2.destroyAllWindows()
+
+print(display_img.shape)
