@@ -3,7 +3,7 @@ from src.Model.equaliser import ClACHEEqualisation
 import cv2
 from utils import path_builder
 
-path = path_builder("Examples/Images/Number_3.jpeg")
+path = path_builder("Examples/Images/Number_7.png")
 
 p = PreprocessorV3(path,ClACHEEqualisation())
 
